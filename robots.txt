@@ -1,0 +1,3 @@
+# 確認用プレビュー：検索エンジンに載せない（本番は node build.mjs --production）
+User-agent: *
+Disallow: /

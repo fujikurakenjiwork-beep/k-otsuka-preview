@@ -1,0 +1,154 @@
+/* K.OTSUKA — main.js（依存なし）
+   1. ヘッダーのスクロール状態  2. スマホメニュー  3. スクロール表示（IntersectionObserver 1本）
+   4. スマホ固定CTA  5. 相談フォーム（メールソフトへ引き継ぎ）  6. 計測フック（data-track） */
+(function () {
+  'use strict';
+  var doc = document.documentElement;
+  doc.classList.add('js');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 1. header */
+  var header = document.querySelector('[data-header]');
+  var spCta = document.querySelector('[data-sp-cta]');
+  var hero = document.querySelector('.hero, .page-hero');
+  // レイアウト値はスクロールのたびに読まず、読み込み・リサイズ時にだけ測る（強制リフロー対策）
+  var limit = 320, docH = 0, vh = 0, ticking = false;
+  function measure() {
+    limit = hero ? hero.offsetHeight * 0.6 : 320;
+    docH = document.documentElement.scrollHeight;
+    vh = window.innerHeight;
+  }
+  function update() {
+    ticking = false;
+    var y = window.scrollY || window.pageYOffset;
+    if (header) header.classList.toggle('is-scrolled', y > 24);
+    if (spCta) spCta.classList.toggle('is-visible', y > limit && (vh + y) < (docH - 160));
+  }
+  function onScroll() { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', function () { measure(); onScroll(); }, { passive: true });
+  window.addEventListener('load', function () { measure(); onScroll(); });
+  window.requestAnimationFrame(function () { measure(); update(); });
+  if (spCta) document.body.classList.add('has-sp-cta');
+
+  /* 2. mobile menu */
+  var btn = document.querySelector('[data-menu-btn]');
+  var nav = document.getElementById('gnav');
+  function setMenu(open) {
+    if (!btn || !header) return;
+    header.classList.toggle('is-open', open);
+    document.body.classList.toggle('menu-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.querySelector('.menu-label').textContent = open ? '閉じる' : 'メニュー';
+    if (open) { var first = nav.querySelector('a'); if (first) first.focus(); }
+  }
+  if (btn && nav) {
+    btn.addEventListener('click', function () { setMenu(btn.getAttribute('aria-expanded') !== 'true'); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && header.classList.contains('is-open')) { setMenu(false); btn.focus(); }
+      // メニュー内でフォーカスを循環させる
+      if (e.key === 'Tab' && header.classList.contains('is-open')) {
+        var items = [btn].concat(Array.prototype.slice.call(nav.querySelectorAll('a')));
+        var idx = items.indexOf(document.activeElement);
+        if (e.shiftKey && idx <= 0) { e.preventDefault(); items[items.length - 1].focus(); }
+        else if (!e.shiftKey && idx === items.length - 1) { e.preventDefault(); items[0].focus(); }
+      }
+    });
+    nav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+    window.matchMedia('(min-width: 900px)').addEventListener('change', function (m) { if (m.matches) setMenu(false); });
+  }
+
+  /* 3. reveal（transform / opacity のみ。reduced-motion では即表示） */
+  var targets = document.querySelectorAll('.reveal, [data-observe]');
+  if (reduce || !('IntersectionObserver' in window)) {
+    targets.forEach(function (el) { el.classList.add('is-in'); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('is-in');
+        io.unobserve(en.target);
+      });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
+    targets.forEach(function (el) { io.observe(el); });
+  }
+
+  /* 5. 相談フォーム：サーバー送信は未実装（送信先確定後に差し替え）。
+        入力内容を検証し、メールソフトの新規作成画面へ引き継ぐ。送信済みとは表示しない。 */
+  var form = document.querySelector('[data-mail-form]');
+  if (form) {
+    var status = form.querySelector('[data-form-status]');
+    var to = form.getAttribute('data-to');
+    function fieldOf(el) { return el.closest('.field'); }
+    function validate(el) {
+      // 空白だけの入力・文字数不足は、入力方法に関わらず不可にする
+      if (el.tagName === 'TEXTAREA' || el.type === 'text' || el.type === 'email' || el.type === 'tel') {
+        var val = el.value.trim();
+        el.setCustomValidity('');
+        if (el.required && !val) el.setCustomValidity('required');
+        else if (el.minLength > 0 && val && val.length < el.minLength) el.setCustomValidity('short');
+      }
+      var ok = el.checkValidity();
+      var f = fieldOf(el);
+      if (f) f.classList.toggle('is-invalid', !ok);
+      el.setAttribute('aria-invalid', String(!ok));
+      return ok;
+    }
+    form.querySelectorAll('input, select, textarea').forEach(function (el) {
+      el.addEventListener('blur', function () { if (el.value || el.type === 'checkbox') validate(el); });
+      el.addEventListener('input', function () { if (fieldOf(el) && fieldOf(el).classList.contains('is-invalid')) validate(el); });
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (form.querySelector('[name="website"]').value) return; // スパム対策（人には見えない欄）
+      var els = Array.prototype.slice.call(form.querySelectorAll('input:not([type=hidden]), select, textarea'));
+      var firstBad = null;
+      els.forEach(function (el) { if (!validate(el) && !firstBad) firstBad = el; });
+      if (firstBad) {
+        status.hidden = false;
+        status.className = 'form-status is-error';
+        status.innerHTML = '<h3>入力内容をご確認ください</h3><p>赤字で表示している項目を修正してください。</p>';
+        firstBad.focus();
+        return;
+      }
+      var v = function (n) { var el = form.elements[n]; return el ? el.value.trim() : ''; };
+      var body = [
+        '【ご相談の種類】' + v('topic'),
+        '【会社名】' + v('company'),
+        '【お名前】' + v('name'),
+        '【メールアドレス】' + v('email'),
+        '【電話番号】' + (v('tel') || '（未記入）'),
+        '',
+        '【ご相談内容】',
+        v('message'),
+        '',
+        '―――',
+        '有限会社K.OTSUKA ホームページの相談フォームから作成'
+      ].join('\n');
+      var subject = '【ご相談】' + v('topic') + '（' + v('company') + '）';
+      var href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      status.hidden = false;
+      status.className = 'form-status';
+      status.innerHTML = '<h3>メールソフトで送信してください</h3>'
+        + '<p>入力内容を引き継いだメールの作成画面を開きます。<strong>まだ送信は完了していません。</strong>メールソフトの「送信」を押すと当社に届きます。'
+        + '画面が開かない場合は、下の内容をコピーして <a class="text-link" href="mailto:' + to + '">' + to + '</a> 宛てにお送りください。</p>'
+        + '<pre></pre>';
+      status.querySelector('pre').textContent = '件名：' + subject + '\n\n' + body;
+      status.setAttribute('tabindex', '-1');
+      status.focus();
+      track('form_mail_compose', { topic: v('topic') }); // 本文・氏名は計測に送らない
+      window.location.href = href;
+    });
+  }
+
+  /* 6. 計測フック：GA4（gtag）/ Microsoft Clarity が読み込まれているときだけ送る（個人情報は送らない）。
+        タグは本番用ビルドで ID を設定したときだけ出力される（build.mjs の ANALYTICS） */
+  function track(name, params) {
+    if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+    if (typeof window.clarity === 'function') window.clarity('event', name);
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-track]');
+    if (a) track('contact_click', { method: a.getAttribute('data-track'), page: location.pathname });
+  });
+})();
