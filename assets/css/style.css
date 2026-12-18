@@ -108,6 +108,12 @@ address{font-style:normal}
 .logo{display:flex;flex-direction:column;line-height:1.1;padding:6px 0}
 .logo-mark{font-family:var(--font-en);font-weight:600;font-size:22px;letter-spacing:.14em}
 .logo-sub{font-size:10.5px;letter-spacing:.16em;color:var(--muted-on-dark);margin-top:5px}
+/* ロゴ画像（縦横比 1814:413）。高さで指定し、幅は自動 */
+.logo-img{display:block}
+.logo-img img{display:block;height:auto}
+.logo-img--header img{width:150px}
+.logo-img--footer img{width:clamp(200px,22vw,240px)}
+.logo .logo-sub{margin-top:4px;padding-left:2px}
 .gnav{display:flex;align-items:center;gap:clamp(20px,2.4vw,40px)}
 .gnav ul{display:flex;gap:clamp(18px,2.2vw,36px)}
 .gnav ul a{position:relative;display:block;padding:10px 0;font-size:14.5px;font-weight:500;letter-spacing:.08em}
@@ -117,6 +123,19 @@ address{font-style:normal}
 .gnav-tel{display:flex;flex-direction:column;font-family:var(--font-en);font-size:17px;font-weight:500;letter-spacing:.06em;line-height:1.2}
 .gnav-tel span{font-family:var(--font-jp);font-size:10.5px;color:var(--muted-on-dark);letter-spacing:.12em}
 .menu-btn{display:none}
+/* 公式SNS：各社のロゴを公式色の円に入れて並べる（ロゴは変形しない） */
+.sns{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sns-link{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--sns-bg);color:#fff;
+  box-shadow:0 0 0 1px rgba(255,255,255,.16);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.sns-link svg{width:52%;height:52%;fill:currentColor}
+a.sns-link:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(255,255,255,.4),0 6px 16px rgba(0,0,0,.35)}
+.sns-link.is-pending{opacity:.55;cursor:default}
+.sns--header{gap:7px}
+.sns--header .sns-link{width:26px;height:26px}
+.sns--footer{margin-top:22px;gap:12px}
+.sns--footer .sns-link{width:40px;height:40px}
+/* ヘッダーに並べるのは横幅に余裕のある画面だけ（狭い PC ではフッターとメニュー内に出す） */
+@media (min-width:900px) and (max-width:1359px){.sns--header{display:none}}
 @media (max-width:1079px){
   .gnav-tel{display:none}
 }
@@ -126,6 +145,8 @@ address{font-style:normal}
   .site-header,.is-home .site-header.is-scrolled{background:rgba(8,25,43,.97);backdrop-filter:none;-webkit-backdrop-filter:none}
   .site-header.is-open{background:var(--midnight)}
   .logo-mark{font-size:19px}
+  .logo-img--header img{width:128px}
+  .logo .logo-sub{font-size:9.5px;letter-spacing:.12em}
   .menu-btn{display:flex;align-items:center;gap:10px;min-height:48px;min-width:48px;padding:0 4px;background:none;border:0;color:var(--white);cursor:pointer}
   .menu-label{font-size:12px;letter-spacing:.14em}
   .menu-icon{position:relative;width:26px;height:12px}
@@ -145,6 +166,9 @@ address{font-style:normal}
   .gnav-contact{flex-direction:column;align-items:stretch;gap:14px}
   .gnav-tel{display:flex;align-items:center;justify-content:center;flex-direction:row;gap:12px;min-height:56px;border:1px solid var(--line-dark);font-size:19px}
   .gnav-contact .btn{min-height:56px;font-size:15px}
+  /* メニュー内：押しやすい大きさで中央に並べる */
+  .sns--header{justify-content:center;gap:14px;order:3}
+  .sns--header .sns-link{width:44px;height:44px}
 }
 body.menu-open{overflow:hidden}
 
@@ -784,10 +808,133 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 @keyframes ripple{0%{transform:scale(.22);opacity:0}15%{opacity:.9}100%{transform:scale(1);opacity:0}}
 @keyframes wm-slide{from{transform:translateX(10%)}to{transform:translateX(-6%)}}
 
+/* =========================================================
+   写真・ロゴ・背景のグラデーション（2026-12-18）
+   写真：ぱくたそ（自社配信）。人物・文字は日本国内のものだけ。外国ブランドのロゴは消してある
+   ========================================================= */
+/* 写真の色調をサイトの紺に揃える（明るい写真を、少し落ち着いた寒色に） */
+.photo picture{display:block;width:100%;height:100%}
+.photo img{filter:saturate(.84) contrast(1.05) brightness(.97) hue-rotate(-4deg)}
+/* 明るい写真の上でも「写真はイメージです」が読めるよう、うすい紺の下地を敷く */
+.photo-cap{padding:2px 7px;border-radius:2px;background:rgba(8,25,43,.5);text-shadow:none;line-height:1.6}
+
+/* 背景のグラデーションの光：大きな丸いにじみを3つ、ゆっくり漂わせる（transform だけを動かす） */
+.section:has(> .aurora){isolation:isolate}
+.aurora{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.aurora span{position:absolute;border-radius:50%;aspect-ratio:1;width:min(62vw,820px);
+  background:radial-gradient(closest-side,rgba(42,163,201,.15),rgba(42,163,201,0))}
+.aurora span:nth-child(1){left:-14%;top:-22%}
+.aurora span:nth-child(2){right:-16%;top:18%;width:min(54vw,720px);background:radial-gradient(closest-side,rgba(23,111,158,.12),rgba(23,111,158,0))}
+.aurora span:nth-child(3){left:28%;bottom:-38%;width:min(48vw,640px);background:radial-gradient(closest-side,rgba(139,224,240,.2),rgba(139,224,240,0))}
+.aurora--dark span:nth-child(1){background:radial-gradient(closest-side,rgba(42,163,201,.3),rgba(42,163,201,0))}
+.aurora--dark span:nth-child(2){background:radial-gradient(closest-side,rgba(28,141,184,.26),rgba(28,141,184,0))}
+.aurora--dark span:nth-child(3){background:radial-gradient(closest-side,rgba(139,224,240,.14),rgba(139,224,240,0))}
+@media (max-width:899px){
+  .aurora span,.aurora span:nth-child(2){width:120vw}
+  .aurora span:nth-child(3){display:none}
+}
+
+/* 写真の帯（トップ）：高層ビルを見上げる写真に、紺のグラデーションを重ねる */
+.photo-band{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:clamp(440px,64vh,660px);
+  padding:clamp(96px,12vw,168px) 0;background:var(--midnight);color:var(--text-on-dark)}
+.photo-band-media{position:absolute;inset:0;z-index:-3;overflow:hidden}
+.photo-band-media picture,.photo-band-media img{display:block;width:100%;height:100%}
+.photo-band-media img{object-fit:cover;filter:saturate(.72) contrast(1.08) brightness(.82)}
+.photo-band-shade{position:absolute;inset:0;z-index:-2;
+  background:linear-gradient(100deg,rgba(8,25,43,.95) 0%,rgba(8,25,43,.82) 34%,rgba(16,39,61,.46) 64%,rgba(23,111,158,.28) 100%)}
+.photo-band-inner{width:100%}
+.photo-band-title{margin-top:6px;font-size:clamp(28px,4.3vw,58px);line-height:1.36;letter-spacing:.03em;font-weight:700;color:var(--white)}
+.photo-band-text{margin-top:26px;max-width:34em;font-size:clamp(15px,1.25vw,17px);line-height:2;color:var(--text-on-dark)}
+@media (max-width:899px){
+  .photo-band{min-height:0}
+  .photo-band-media img{object-position:62% 30%!important}
+  .photo-band{padding-top:clamp(200px,58vw,260px)}
+  .photo-band-shade{background:linear-gradient(180deg,rgba(8,25,43,.12) 0%,rgba(8,25,43,.55) 34%,rgba(8,25,43,.9) 62%,rgba(8,25,43,.96) 100%)}
+}
+
+/* お問い合わせの帯：会議の写真をうっすら敷き、中央にロゴの K マーク */
+.cta-bg{position:absolute;inset:0;z-index:-3;opacity:.26;overflow:hidden}
+.cta-bg picture,.cta-bg img{display:block;width:100%;height:100%}
+.cta-bg img{object-fit:cover;filter:grayscale(.35) contrast(1.1) brightness(.72)}
+.cta-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--navy) 8%,rgba(16,39,61,.55) 55%,rgba(16,39,61,.85) 100%)}
+@media (max-width:899px){.cta-bg{opacity:.18}.cta-bg::after{background:linear-gradient(180deg,rgba(16,39,61,.7),var(--navy) 80%)}}
+.cta-mark{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;translate:-50% -50%;opacity:.22;
+  background:url(../img/logo/mark-white-512.webp) center/contain no-repeat}
+
+/* 下層ページの見出し帯：背景写真（指定があるページ）・K マークの透かし */
+.page-hero-bg{position:absolute;inset:0;z-index:-3;overflow:hidden}
+.page-hero-bg picture,.page-hero-bg img{display:block;width:100%;height:100%}
+.page-hero-bg img{object-fit:cover;filter:saturate(.62) contrast(1.05) brightness(.66)}
+.page-hero-bg::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,var(--midnight) 0%,rgba(8,25,43,.88) 42%,rgba(8,25,43,.5) 100%),linear-gradient(0deg,var(--midnight) 0%,rgba(8,25,43,0) 45%)}
+@media (max-width:899px){.page-hero-bg::after{background:linear-gradient(180deg,rgba(8,25,43,.42) 0%,rgba(8,25,43,.82) 55%,var(--midnight) 100%)}}
+.page-hero-cap{right:var(--gutter);bottom:12px}
+.page-hero-mark{position:absolute;z-index:-1;pointer-events:none;right:clamp(-60px,1vw,40px);top:50%;width:clamp(200px,30vw,440px);aspect-ratio:1;translate:0 -40%;opacity:.07;
+  background:url(../img/logo/mark-white-512.webp) center/contain no-repeat}
+.page-hero-grid ~ .page-hero-mark,.page-hero:has(.page-hero-grid) .page-hero-mark{opacity:.05;right:auto;left:clamp(-80px,-4vw,-20px)}
+
+/* 代表メッセージ：K マークの透かし／会社概要：ロゴ */
+.message-mark{position:absolute;z-index:-1;pointer-events:none;left:-5%;bottom:-20%;width:clamp(260px,36vw,560px);aspect-ratio:1;opacity:.06;
+  background:url(../img/logo/mark-white-512.webp) center/contain no-repeat}
+.company-logo{margin-bottom:28px}
+.company-logo img{display:block;width:clamp(200px,22vw,260px);height:auto}
+
+/* 強みの写真：スマホでも横長で見せる */
+@media (max-width:899px){.reasons-aside .reasons-photo{aspect-ratio:16/10;margin-top:32px;max-width:none}}
+
+@media (prefers-reduced-motion:no-preference){
+  .aurora span{animation:au-1 26s ease-in-out infinite alternate;animation-play-state:paused}
+  .aurora span:nth-child(2){animation-name:au-2;animation-duration:32s}
+  .aurora span:nth-child(3){animation-name:au-3;animation-duration:22s}
+  .aurora.is-live span{animation-play-state:running}
+  @keyframes au-1{to{transform:translate3d(20%,16%,0) scale(1.15)}}
+  @keyframes au-2{to{transform:translate3d(-18%,-12%,0) scale(.88)}}
+  @keyframes au-3{to{transform:translate3d(-24%,-14%,0) scale(1.2)}}
+  .page-hero-mark,.message-mark{animation:mark-float 16s ease-in-out infinite alternate}
+  @keyframes mark-float{to{transform:translate3d(0,-14px,0) rotate(-2deg)}}
+  .cta-mark{animation:breathe 9s ease-in-out infinite alternate}
+  /* 写真の帯：スクロールに合わせて写真がゆっくり動く（PC のみ。対応ブラウザだけ） */
+  @supports (animation-timeline:view()){
+    @media (min-width:900px){
+      .photo-band-media img{animation:band-pan linear both;animation-timeline:view();animation-range:cover}
+      @keyframes band-pan{from{transform:scale(1.16) translate3d(0,-5%,0)}to{transform:scale(1.16) translate3d(0,5%,0)}}
+    }
+  }
+}
+
+/* =========================================================
+   縦動画（2×2）。横はみ出し対策：グリッドの列は minmax(0,1fr)、動画は枠の中で cover、
+   入場の動きは縦方向だけ。どの幅でも 2 列のまま縮む
+   ========================================================= */
+.reels-head{display:grid;justify-items:center;gap:20px;max-width:680px;margin:0 auto clamp(36px,5vw,64px);text-align:center}
+.reels-head .eyebrow{justify-content:center}
+.reels-head .lead{max-width:34em}
+.reels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.2vw,28px);width:100%;max-width:620px;margin-inline:auto}
+.reel{min-width:0;margin:0}
+.reel-frame{position:relative;aspect-ratio:9/16;overflow:hidden;border-radius:6px;background:var(--midnight);
+  box-shadow:0 18px 40px -22px rgba(8,25,43,.55);isolation:isolate}
+.reel-video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.reel figcaption{display:grid;gap:2px;margin-top:12px;font-size:clamp(12.5px,1.2vw,14.5px);font-weight:700;line-height:1.5;letter-spacing:.04em}
+.reel figcaption .en{font-family:var(--font-en);font-size:10.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--blue,#176F9E)}
+.on-dark .reel figcaption{color:var(--white)}
+.on-dark .reel figcaption .en{color:var(--cyan)}
+.on-dark .reel-frame{box-shadow:0 0 0 1px rgba(255,255,255,.08),0 18px 40px -22px rgba(0,0,0,.7)}
+.reels-note{margin-top:clamp(20px,3vw,32px);text-align:center}
+/* 再生／停止ボタン：左下の小さな丸（押せる範囲は 44px 確保） */
+.reel-btn{position:absolute;left:8px;bottom:8px;z-index:2;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;
+  background:rgba(8,25,43,.62);color:#fff;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.28);transition:background .3s var(--ease)}
+.reel-btn::before{content:"";position:absolute;inset:-6px}
+.reel-btn:hover{background:rgba(23,111,158,.9)}
+.reel-btn svg{width:14px;height:14px;fill:currentColor}
+.reel-btn .i-pause{display:none}
+.reel-btn.is-playing .i-pause{display:block}
+.reel-btn.is-playing .i-play{display:none}
+@media (min-width:1200px){.reels{max-width:640px}}
+
 /* ---------- 表示速度：画面外のセクションはレイアウト・描画を後回しにする（長いページの初期処理を軽くする） ---------- */
-/*   トップの5番目（支援プロセス）以降だけに限定する。ページ内リンクの飛び先（#services など）より上に使うと、
+/*   トップの7番目（支援プロセス）以降だけに限定する。ページ内リンクの飛び先（#services など）より上に使うと、
      仮の高さで位置が計算されて飛び先がずれるため */
-.is-home main > section:nth-of-type(n+5){content-visibility:auto;contain-intrinsic-size:auto 900px}
+.is-home main > section:nth-of-type(n+7){content-visibility:auto;contain-intrinsic-size:auto 900px}
 
 /* ---------- Motion（控えめ・transform/opacity のみ） ---------- */
 .js .reveal{opacity:0;transform:translateY(22px);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease);transition-delay:calc(var(--i,0) * 90ms)}

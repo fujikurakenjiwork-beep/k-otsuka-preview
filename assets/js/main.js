@@ -111,6 +111,51 @@
     });
   });
 
+  /* 4d. 装飾：背景のグラデーションの光は、画面に見えている間だけ動かす（画面外では止めて負荷を下げる） */
+  var auroras = document.querySelectorAll('.aurora');
+  if (auroras.length && !reduce && 'IntersectionObserver' in window) {
+    var aio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { en.target.classList.toggle('is-live', en.isIntersecting); });
+    }, { rootMargin: '80px 0px' });
+    auroras.forEach(function (el) { aio.observe(el); });
+  }
+
+  /* 4e. 縦動画：画面に見えている間だけ自動再生（ミュート・ループ）。左下のボタンで再生／停止。
+         停止ボタンで止めた動画は、スクロールで戻っても勝手に再生しない。
+         「動きを減らす」設定の端末では自動再生せず、ボタンを押したときだけ再生する */
+  var reels = document.querySelectorAll('[data-reel]');
+  if (reels.length) {
+    var setBtn = function (v, playing) {
+      var btn = v.parentNode.querySelector('[data-reel-btn]');
+      if (!btn) return;
+      btn.classList.toggle('is-playing', playing);
+      btn.querySelector('[data-reel-label]').textContent = playing ? '動画を一時停止' : '動画を再生';
+    };
+    var tryPlay = function (v) {
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { setBtn(v, false); });
+    };
+    reels.forEach(function (v) {
+      v.muted = true; // 自動再生の条件（音声なし）を確実にする
+      v.addEventListener('play', function () { setBtn(v, true); });
+      v.addEventListener('pause', function () { setBtn(v, false); });
+      v.parentNode.querySelector('[data-reel-btn]').addEventListener('click', function () {
+        if (v.paused) { v.userPaused = false; tryPlay(v); }
+        else { v.userPaused = true; v.pause(); }
+      });
+    });
+    if ('IntersectionObserver' in window) {
+      var rio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          var v = en.target;
+          if (en.isIntersecting) { if (!reduce && !v.userPaused && v.paused) tryPlay(v); }
+          else if (!v.paused) v.pause(); // 画面外では止めて、通信と電池を節約
+        });
+      }, { threshold: 0.35 });
+      reels.forEach(function (v) { rio.observe(v); });
+    }
+  }
+
   /* 5. 相談フォーム：サーバー送信は未実装（送信先確定後に差し替え）。
         入力内容を検証し、メールソフトの新規作成画面へ引き継ぐ。送信済みとは表示しない。 */
   var form = document.querySelector('[data-mail-form]');
