@@ -783,7 +783,6 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
   .hero-route .ring{animation:ring 3.6s ease-out infinite;animation-delay:calc(1.4s + var(--n) * .75s)}
   .page-hero::before{animation:breathe 16s ease-in-out infinite alternate}
   .flow3.is-in::after{animation:run-x 5.5s ease-in-out 2.2s infinite}
-  .marquee-track{animation:marquee 70s linear infinite}
   .process.is-in .process-line::before{animation:run-y 4.6s ease-in-out 2.6s infinite}
   .process--8.is-in .process-line::before{animation-name:run-x2}
   .cta-rings span,.cta-rings span:nth-child(n){inset:0;opacity:0;animation:ripple 7.5s cubic-bezier(.2,.6,.3,1) infinite}
@@ -805,6 +804,9 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 @keyframes run-x2{0%{transform:translateX(-100%);opacity:0}15%{opacity:.9}85%{opacity:.9}100%{transform:translateX(833%);opacity:0}}
 @keyframes run-y{0%{transform:translateY(-100%);opacity:0}15%{opacity:.9}85%{opacity:.9}100%{transform:translateY(625%);opacity:0}}
 @keyframes marquee{to{transform:translateX(-50%)}}
+/* マーキー：ご依頼により常に流す（端末の「動きを減らす」設定やカーソルを当てたときも止めない） */
+.marquee-track{animation:marquee 38s linear infinite;animation-play-state:running!important;will-change:transform}
+.marquee:hover .marquee-track,.has-marquee:hover .marquee-track{animation-play-state:running!important}
 @keyframes ripple{0%{transform:scale(.22);opacity:0}15%{opacity:.9}100%{transform:scale(1);opacity:0}}
 @keyframes wm-slide{from{transform:translateX(10%)}to{transform:translateX(-6%)}}
 
@@ -945,6 +947,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
   .process-line::after{transform:none!important;transition:none!important}
   *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
   .scroll-progress{animation-duration:auto!important}
+  .marquee-track{animation-duration:38s!important;animation-iteration-count:infinite!important}
 }
 
 /* ---------- Print ---------- */
