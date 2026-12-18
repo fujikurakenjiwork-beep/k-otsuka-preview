@@ -13,6 +13,9 @@
   var hero = document.querySelector('.hero, .page-hero');
   // レイアウト値はスクロールのたびに読まず、読み込み・リサイズ時にだけ測る（強制リフロー対策）
   var limit = 320, docH = 0, vh = 0, ticking = false;
+  // 読み進めた位置の線：CSS のスクロール連動アニメーションが使えないブラウザだけ JS で動かす
+  var bar = document.querySelector('.scroll-progress');
+  var cssProgress = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()'));
   function measure() {
     limit = hero ? hero.offsetHeight * 0.6 : 320;
     docH = document.documentElement.scrollHeight;
@@ -23,6 +26,7 @@
     var y = window.scrollY || window.pageYOffset;
     if (header) header.classList.toggle('is-scrolled', y > 24);
     if (spCta) spCta.classList.toggle('is-visible', y > limit && (vh + y) < (docH - 160));
+    if (bar && !cssProgress) bar.style.transform = 'scaleX(' + Math.min(1, y / Math.max(1, docH - vh)) + ')';
   }
   function onScroll() { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -70,8 +74,42 @@
         io.unobserve(en.target);
       });
     }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
-    targets.forEach(function (el) { io.observe(el); });
+    targets.forEach(function (el) {
+      // ファーストビュー（ヒーロー）は最初から見えている場所なので、スクロールを待たずに順に表示する
+      if (el.closest('.hero')) { window.requestAnimationFrame(function () { el.classList.add('is-in'); }); return; }
+      io.observe(el);
+    });
   }
+
+  /* 4b. 装飾：数字のカウントアップ。HTML には最終値が入っているので、JS なし・動きを減らす設定でも正しい数字が出る */
+  var counters = document.querySelectorAll('[data-count]');
+  if (counters.length && !reduce && 'IntersectionObserver' in window) {
+    var cio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        cio.unobserve(en.target);
+        var el = en.target, end = parseInt(el.getAttribute('data-count'), 10), t0 = null, dur = 1600;
+        function tick(ts) {
+          if (t0 === null) t0 = ts;
+          var p = Math.min(1, (ts - t0) / dur);
+          el.textContent = String(Math.round(end * (1 - Math.pow(1 - p, 3))));
+          if (p < 1) window.requestAnimationFrame(tick);
+        }
+        window.requestAnimationFrame(tick);
+      });
+    }, { threshold: 0.6 });
+    counters.forEach(function (el) { el.textContent = '0'; cio.observe(el); });
+  }
+
+  /* 4c. 装飾：事業内容カードの光をマウスの位置に合わせる（タッチ操作では動かさない） */
+  document.querySelectorAll('.svc8 a').forEach(function (a) {
+    a.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      var r = a.getBoundingClientRect();
+      a.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      a.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
 
   /* 5. 相談フォーム：サーバー送信は未実装（送信先確定後に差し替え）。
         入力内容を検証し、メールソフトの新規作成画面へ引き継ぐ。送信済みとは表示しない。 */
