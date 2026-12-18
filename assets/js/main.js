@@ -144,6 +144,16 @@
         else { v.userPaused = true; v.pause(); }
       });
     });
+    // コンセプトムービー：音声オン／オフ（最初は必ず音声なし。オンにしたら止まっていれば再生する）
+    document.querySelectorAll('[data-sound-btn]').forEach(function (btn) {
+      var v = btn.closest('.movie-frame').querySelector('video');
+      btn.addEventListener('click', function () {
+        v.muted = !v.muted;
+        btn.classList.toggle('is-on', !v.muted);
+        btn.querySelector('[data-sound-label]').textContent = v.muted ? '音声をオンにする' : '音声をオフにする';
+        if (!v.muted && v.paused) { v.userPaused = false; tryPlay(v); }
+      });
+    });
     if ('IntersectionObserver' in window) {
       var rio = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {

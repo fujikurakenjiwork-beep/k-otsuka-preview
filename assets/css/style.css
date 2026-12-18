@@ -963,10 +963,33 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .reel-btn.is-playing .i-play{display:none}
 @media (min-width:1200px){.reels{max-width:640px}}
 
+/* コンセプトムービー（ファーストビュー直下・横長 7:4）。枠は親の幅に合わせて縮むだけなので横はみ出しは起きない */
+.movie-sec{padding-block:clamp(56px,7vw,104px)}
+.movie-head{display:grid;justify-items:center;gap:16px;margin:0 auto clamp(28px,4vw,48px);text-align:center}
+.movie-head .eyebrow{justify-content:center}
+.movie{min-width:0;max-width:min(1100px,calc((100svh - 230px) * 1.75));margin:0 auto}
+.movie-frame{position:relative;aspect-ratio:1260/720;overflow:hidden;border-radius:8px;background:#000;isolation:isolate;
+  box-shadow:0 0 0 1px rgba(255,255,255,.1),0 40px 80px -40px rgba(0,0,0,.8)}
+.movie-video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.movie-cap{position:absolute;right:10px;top:10px;z-index:2;padding:2px 8px;border-radius:2px;background:rgba(8,25,43,.55);color:rgba(255,255,255,.88);font-size:11px;letter-spacing:.04em;line-height:1.6}
+.movie-ctrl{position:absolute;right:12px;bottom:12px;z-index:2;display:flex;gap:10px}
+.movie-btn{position:relative;left:auto;bottom:auto;width:36px;height:36px}
+.movie-btn svg{width:17px;height:17px}
+.movie-btn .i-sound{display:none}
+.movie-btn.is-on .i-sound{display:block}
+.movie-btn.is-on .i-mute{display:none}
+@media (max-width:599px){
+  .movie-frame{border-radius:6px}
+  .movie-cap{right:6px;top:6px;font-size:9.5px;padding:1px 6px}
+  .movie-ctrl{right:8px;bottom:8px;gap:8px}
+  .movie-btn{width:32px;height:32px}
+  .movie-btn svg{width:15px;height:15px}
+}
+
 /* ---------- 表示速度：画面外のセクションはレイアウト・描画を後回しにする（長いページの初期処理を軽くする） ---------- */
-/*   トップの7番目（支援プロセス）以降だけに限定する。ページ内リンクの飛び先（#services など）より上に使うと、
+/*   トップの8番目（支援プロセス）以降だけに限定する。ページ内リンクの飛び先（#services など）より上に使うと、
      仮の高さで位置が計算されて飛び先がずれるため */
-.is-home main > section:nth-of-type(n+7){content-visibility:auto;contain-intrinsic-size:auto 900px}
+.is-home main > section:nth-of-type(n+8){content-visibility:auto;contain-intrinsic-size:auto 900px}
 
 /* ---------- Motion（控えめ・transform/opacity のみ） ---------- */
 .js .reveal{opacity:0;transform:translateY(22px);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease);transition-delay:calc(var(--i,0) * 90ms)}
