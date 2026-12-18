@@ -134,8 +134,38 @@ a.sns-link:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(255,255,25
 .sns--header .sns-link{width:26px;height:26px}
 .sns--footer{margin-top:22px;gap:12px}
 .sns--footer .sns-link{width:40px;height:40px}
-/* ヘッダーに並べるのは横幅に余裕のある画面だけ（狭い PC ではフッターとメニュー内に出す） */
-@media (min-width:900px) and (max-width:1359px){.sns--header{display:none}}
+/* ヘッダー：PC はメニューの右（狭い PC は少し小さく）、スマホ・タブレットはロゴとメニューボタンのあいだに常に表示 */
+.sns--bar{display:none}
+@media (min-width:900px) and (max-width:1359px){
+  .sns--header{gap:5px}
+  .sns--header .sns-link{width:24px;height:24px}
+}
+@media (min-width:900px) and (max-width:1199px){
+  .gnav{gap:16px}
+  .gnav ul{gap:16px}
+  .gnav ul a{font-size:13.5px;letter-spacing:.04em}
+  .sns--header .sns-link{width:22px;height:22px}
+  .sns--header{gap:4px}
+}
+@media (max-width:899px){
+  .header-inner{gap:10px}
+  .sns--header{display:none!important}
+  .sns--bar{display:flex;flex-wrap:nowrap;gap:5px;margin-left:auto}
+  .sns--bar .sns-link{width:24px;height:24px}
+}
+@media (max-width:479px){
+  /* 「メニュー」の文字は読み上げ用に残し、見た目はアイコンだけにして幅をあける */
+  .menu-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .sns--bar{gap:3px}
+  .sns--bar .sns-link{width:20px;height:20px}
+}
+@media (max-width:374px){
+  .header-inner{gap:8px}
+  .logo-img--header img{width:104px!important}
+  .logo .logo-sub{font-size:8.5px!important;letter-spacing:.06em!important}
+  .sns--bar{gap:2px}
+  .sns--bar .sns-link{width:17px;height:17px}
+}
 @media (max-width:1079px){
   .gnav-tel{display:none}
 }
