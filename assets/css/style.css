@@ -223,7 +223,6 @@ body.menu-open{overflow:hidden}
 .photo{position:relative;overflow:hidden;background:#dfe6ea}
 .photo img{width:100%;height:100%;object-fit:cover;filter:saturate(.82) contrast(1.04) brightness(.98)}
 .photo::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(16,39,61,0) 55%,rgba(16,39,61,.18));mix-blend-mode:multiply}
-.photo-cap{position:absolute;right:10px;bottom:8px;z-index:1;font-size:11px;letter-spacing:.08em;color:rgba(255,255,255,.88);text-shadow:0 1px 2px rgba(0,0,0,.45)}
 .ratio-3x2{aspect-ratio:3/2}.ratio-16x10{aspect-ratio:16/10}.ratio-4x5{aspect-ratio:4/5}.ratio-21x9{aspect-ratio:21/9}
 
 /* ---------- Home hero ---------- */
@@ -244,14 +243,36 @@ body.menu-open{overflow:hidden}
              linear-gradient(0deg,rgba(8,25,43,.9) 0%,rgba(8,25,43,0) 36%),
              linear-gradient(180deg,rgba(8,25,43,.6) 0%,rgba(8,25,43,0) 20%)}
 .hero-media::after{content:"";position:absolute;inset:0;z-index:1;background:rgba(16,39,61,.22);mix-blend-mode:multiply}
-.hero-media .photo-cap{z-index:2;bottom:12px}
 .hero-inner{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:calc(var(--header-h) + 56px);padding-bottom:56px}
 .hero-en{font-family:var(--font-en);font-size:13px;font-weight:500;letter-spacing:.28em;color:var(--cyan);margin-bottom:28px;display:flex;align-items:center;gap:14px}
 .hero-en::before{content:"";width:40px;height:1px;background:currentColor}
 .hero h1{font-size:clamp(40px,6.3vw,96px);line-height:1.2;letter-spacing:.03em;color:var(--white);font-weight:700;max-width:9.6em}
 .hero-kicker{display:block;max-width:none;margin-bottom:clamp(10px,1.3vw,18px);font-size:clamp(13px,1.25vw,17px);font-weight:700;line-height:1.6;letter-spacing:.08em;color:rgba(255,255,255,.9)}
 .hero-lead{margin-top:clamp(24px,2.6vw,36px);max-width:31em;font-size:clamp(15.5px,1.3vw,18px);line-height:2;color:var(--text-on-dark)}
-.hero .btn-row{margin-top:clamp(32px,3.6vw,48px)}
+/* ファーストビューのボタン：角を立てたシャープな2段ラベル。主＝白地（ホバーでシアンが右から満ちる）、副＝半透明の枠線 */
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(32px,3.6vw,48px)}
+.hcta{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:stretch;min-height:64px;border-radius:0;font-feature-settings:"palt";
+  transition:color .4s var(--ease),border-color .4s var(--ease),background-color .4s var(--ease)}
+.hcta-label{flex:1;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:12px 28px 12px 24px}
+.hcta-en{font-family:var(--font-en);font-size:10.5px;font-weight:600;line-height:1;letter-spacing:.26em;text-transform:uppercase}
+.hcta-jp{font-size:15px;font-weight:700;line-height:1.3;letter-spacing:.1em;white-space:nowrap}
+.hcta-icon{flex:none;display:grid;place-items:center;width:56px;border-left:1px solid}
+.hcta .arrow{width:18px;height:10px;transition:transform .45s var(--ease)}
+.hcta--primary{min-width:330px;background:#F4F8FA;color:var(--midnight);box-shadow:0 18px 40px -22px rgba(0,0,0,.65)}
+.hcta--primary::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--cyan);transform:scaleX(0);transform-origin:right;transition:transform .55s var(--ease)}
+.hcta--primary .hcta-en{color:var(--blue)}
+.hcta--primary .hcta-icon{border-color:rgba(8,25,43,.12);background:var(--cyan);color:var(--midnight)}
+.hcta--primary:hover::before{transform:scaleX(1)}
+.hcta--primary:hover .hcta-en{color:var(--midnight)}
+.hcta--primary:hover .hcta-icon{border-color:rgba(8,25,43,.22)}
+.hcta--primary:hover .arrow{transform:translateX(4px)}
+.hcta--ghost{min-width:250px;border:1px solid rgba(255,255,255,.42);background:rgba(8,25,43,.34);color:var(--white);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hcta--ghost .hcta-en{color:var(--cyan)}
+.hcta--ghost .hcta-icon{border-color:rgba(255,255,255,.22)}
+.hcta--ghost .arrow{transform:rotate(90deg)}
+.hcta--ghost:hover{border-color:var(--white);background:rgba(255,255,255,.1)}
+.hcta--ghost:hover .arrow{transform:rotate(90deg) translateX(4px)}
+.hcta:active{transform:translateY(1px)}
 .hero-facts{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:clamp(48px,7vw,96px);padding-top:22px;border-top:1px solid var(--line-dark);max-width:760px;font-size:13px;color:var(--muted-on-dark);letter-spacing:.08em}
 .hero-facts li{display:flex;gap:10px}
 .hero-facts b{font-family:var(--font-en);font-weight:500;color:var(--white);letter-spacing:.12em}
@@ -262,14 +283,24 @@ body.menu-open{overflow:hidden}
   .hero-media img{object-position:56% 30%}
   .hero-media::before{background:linear-gradient(0deg,var(--midnight) 0%,rgba(8,25,43,.9) 40%,rgba(8,25,43,.35) 62%,rgba(8,25,43,.05) 80%,rgba(8,25,43,.55) 100%)}
   .hero-inner{justify-content:flex-end;padding-top:calc(var(--header-h) + 32px);padding-bottom:48px}
-  .hero-media .photo-cap{top:calc(var(--header-h) + 8px);bottom:auto}
   .hero-en{font-size:11px;letter-spacing:.16em;margin-bottom:18px;gap:10px}
   .hero-en::before{width:24px}
   .hero-lead{margin-top:18px;font-size:15px;line-height:1.9}
-  .hero .btn-row{margin-top:26px}
-  .hero .btn-row .btn{flex:1 1 100%}
+  .hero-cta{margin-top:26px}
+  .hcta{flex:1 1 0;min-width:0}
   .hero-facts{margin-top:44px;flex-direction:column;gap:8px}
 }
+
+/* スマホ：2つのボタンを縦に並べ、親指で押しやすい高さ（60px）と全幅に */
+@media (max-width:599px){
+  .hero-cta{flex-direction:column;gap:10px}
+  .hcta{flex:none;width:100%;min-height:60px}
+  .hcta-label{padding:10px 18px}
+  .hcta-en{font-size:10px}
+  .hcta-jp{font-size:15px;letter-spacing:.08em}
+  .hcta-icon{width:52px}
+}
+@media (max-width:359px){.hcta-jp{font-size:14px;letter-spacing:.04em}.hcta-label{padding:10px 14px}.hcta-icon{width:46px}}
 
 /* ---------- Page hero (下層) ---------- */
 .page-hero{background:var(--midnight);color:var(--text-on-dark);padding:calc(var(--header-h) + clamp(48px,7vw,104px)) 0 clamp(64px,8vw,112px)}
@@ -848,8 +879,6 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 /* 写真の色調をサイトの紺に揃える（明るい写真を、少し落ち着いた寒色に） */
 .photo picture{display:block;width:100%;height:100%}
 .photo img{filter:saturate(.84) contrast(1.05) brightness(.97) hue-rotate(-4deg)}
-/* 明るい写真の上でも「写真はイメージです」が読めるよう、うすい紺の下地を敷く */
-.photo-cap{padding:2px 7px;border-radius:2px;background:rgba(8,25,43,.5);text-shadow:none;line-height:1.6}
 
 /* 背景のグラデーションの光：大きな丸いにじみを3つ、ゆっくり漂わせる（transform だけを動かす） */
 .section:has(> .aurora){isolation:isolate}
@@ -901,7 +930,6 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .page-hero-bg::after{content:"";position:absolute;inset:0;
   background:linear-gradient(90deg,var(--midnight) 0%,rgba(8,25,43,.88) 42%,rgba(8,25,43,.5) 100%),linear-gradient(0deg,var(--midnight) 0%,rgba(8,25,43,0) 45%)}
 @media (max-width:899px){.page-hero-bg::after{background:linear-gradient(180deg,rgba(8,25,43,.42) 0%,rgba(8,25,43,.82) 55%,var(--midnight) 100%)}}
-.page-hero-cap{right:var(--gutter);bottom:12px}
 .page-hero-mark{position:absolute;z-index:-1;pointer-events:none;right:clamp(-60px,1vw,40px);top:50%;width:clamp(200px,30vw,440px);aspect-ratio:1;translate:0 -40%;opacity:.07;
   background:url(../img/logo/mark-white-512.webp) center/contain no-repeat}
 .page-hero-grid ~ .page-hero-mark,.page-hero:has(.page-hero-grid) .page-hero-mark{opacity:.05;right:auto;left:clamp(-80px,-4vw,-20px)}
@@ -952,7 +980,6 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .on-dark .reel figcaption{color:var(--white)}
 .on-dark .reel figcaption .en{color:var(--cyan)}
 .on-dark .reel-frame{box-shadow:0 0 0 1px rgba(255,255,255,.08),0 18px 40px -22px rgba(0,0,0,.7)}
-.reels-note{margin-top:clamp(20px,3vw,32px);text-align:center}
 /* 再生／停止ボタン：左下の小さな丸（押せる範囲は 44px 確保） */
 .reel-btn{position:absolute;left:8px;bottom:8px;z-index:2;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;
   background:rgba(8,25,43,.62);color:#fff;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.28);transition:background .3s var(--ease)}
@@ -972,7 +999,6 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .movie-frame{position:relative;aspect-ratio:1260/720;overflow:hidden;border-radius:8px;background:#000;isolation:isolate;
   box-shadow:0 0 0 1px rgba(255,255,255,.1),0 40px 80px -40px rgba(0,0,0,.8)}
 .movie-video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
-.movie-cap{position:absolute;right:10px;top:10px;z-index:2;padding:2px 8px;border-radius:2px;background:rgba(8,25,43,.55);color:rgba(255,255,255,.88);font-size:11px;letter-spacing:.04em;line-height:1.6}
 .movie-ctrl{position:absolute;right:12px;bottom:12px;z-index:2;display:flex;gap:10px}
 .movie-btn{position:relative;left:auto;bottom:auto;width:36px;height:36px}
 .movie-btn svg{width:17px;height:17px}
@@ -981,7 +1007,6 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .movie-btn.is-on .i-mute{display:none}
 @media (max-width:599px){
   .movie-frame{border-radius:6px}
-  .movie-cap{right:6px;top:6px;font-size:9.5px;padding:1px 6px}
   .movie-ctrl{right:8px;bottom:8px;gap:8px}
   .movie-btn{width:32px;height:32px}
   .movie-btn svg{width:15px;height:15px}
