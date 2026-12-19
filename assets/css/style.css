@@ -249,6 +249,7 @@ body.menu-open{overflow:hidden}
 .hero-en{font-family:var(--font-en);font-size:13px;font-weight:500;letter-spacing:.28em;color:var(--cyan);margin-bottom:28px;display:flex;align-items:center;gap:14px}
 .hero-en::before{content:"";width:40px;height:1px;background:currentColor}
 .hero h1{font-size:clamp(40px,6.3vw,96px);line-height:1.2;letter-spacing:.03em;color:var(--white);font-weight:700;max-width:9.6em}
+.hero-kicker{display:block;max-width:none;margin-bottom:clamp(10px,1.3vw,18px);font-size:clamp(13px,1.25vw,17px);font-weight:700;line-height:1.6;letter-spacing:.08em;color:rgba(255,255,255,.9)}
 .hero-lead{margin-top:clamp(24px,2.6vw,36px);max-width:31em;font-size:clamp(15.5px,1.3vw,18px);line-height:2;color:var(--text-on-dark)}
 .hero .btn-row{margin-top:clamp(32px,3.6vw,48px)}
 .hero-facts{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:clamp(48px,7vw,96px);padding-top:22px;border-top:1px solid var(--line-dark);max-width:760px;font-size:13px;color:var(--muted-on-dark);letter-spacing:.08em}
